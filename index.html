@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE VALKYRIE — User Guide</title>
+  <meta name="description" content="US English guide for The Valkyrie: time stretching, pitch shifting, and batch audio processing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0a0608; --bg2:#130a10; --panel:#171015; --panel2:#1d131a;
+      --ink:#f3e8ea; --muted:#cbb8be;
+      --pink:#ff4f9a; --pink2:#ff8ec0; --rose:#e7a9bf;
+      --gold:#d8b06a; --gold2:#f0d7a0;
+      --line:rgba(255,79,154,.22); --line2:rgba(216,176,106,.18);
+      --shadow:0 18px 50px rgba(0,0,0,.45);
+      --max:1160px; --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font:16px/1.75 "Inter",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      overflow-x:hidden;
+    }
+    body::before{
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(255,79,154,.16), transparent 70%),
+        radial-gradient(700px 360px at 85% 10%, rgba(216,176,106,.10), transparent 72%),
+        linear-gradient(180deg,#12080d 0%, #090507 100%);
+    }
+    a{color:var(--pink2); text-decoration-color:rgba(255,142,192,.45); text-underline-offset:3px}
+    a:hover{color:#ffd0e4}
+    .wrap{max-width:var(--max); margin:0 auto; padding:0 28px}
+
+    /* HERO */
+    .hero{
+      position:relative; min-height:94vh; display:flex; align-items:flex-end;
+      overflow:hidden; border-bottom:1px solid var(--line); background:#0a0608;
+      isolation:isolate;
+    }
+    .hero-bg{
+      position:absolute; inset:0; width:100%; height:100%;
+      object-fit:cover; object-position:58% 42%;
+      filter:saturate(.62) brightness(.56) contrast(1.06);
+      transform:scale(1.035);
+    }
+    .hero-overlay{
+      position:absolute; inset:0;
+      background:
+        linear-gradient(180deg,
+          rgba(10,6,8,.10) 0%,
+          rgba(10,6,8,.22) 22%,
+          rgba(10,6,8,.50) 52%,
+          rgba(10,6,8,.84) 78%,
+          rgba(10,6,8,.98) 100%),
+        radial-gradient(900px 480px at 62% 38%, rgba(255,79,154,.20), transparent 70%),
+        linear-gradient(90deg, rgba(10,6,8,.72) 0%, rgba(10,6,8,.10) 42%, rgba(10,6,8,.45) 100%);
+    }
+    /* soft veil requested by user: faded/low opacity photo with title */
+    .hero-veil{
+      position:absolute; inset:0;
+      background:linear-gradient(180deg, rgba(10,6,8,.28) 0%, rgba(10,6,8,.12) 35%, rgba(10,6,8,.55) 100%);
+      mix-blend-mode:normal;
+    }
+    .hero-grain{
+      position:absolute; inset:0; opacity:.07; mix-blend-mode:overlay;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .hero-frame{
+      position:absolute; inset:24px; border:1px solid rgba(243,232,234,.10);
+      pointer-events:none;
+    }
+    .hero-frame::before,.hero-frame::after{
+      content:""; position:absolute; width:28px; height:28px; border-color:rgba(255,142,192,.55); border-style:solid;
+    }
+    .hero-frame::before{top:-1px; left:-1px; border-width:1px 0 0 1px}
+    .hero-frame::after{right:-1px; bottom:-1px; border-width:0 1px 1px 0}
+    .hero-inner{
+      position:relative; z-index:2; width:100%; max-width:var(--max);
+      margin:0 auto; padding:120px 28px 72px;
+      display:grid; grid-template-columns:minmax(0, 860px); justify-content:center; text-align:center;
+    }
+    .eyebrow{
+      margin:0 0 20px; color:#f0c6d8;
+      font:600 12px/1.2 "Inter",system-ui,sans-serif; letter-spacing:.42em; text-transform:uppercase;
+      text-shadow:0 2px 18px rgba(0,0,0,.75);
+    }
+    .sigil{
+      width:52px; height:52px; margin:0 auto 18px; position:relative;
+      filter:drop-shadow(0 0 18px rgba(255,79,154,.35));
+    }
+    .sigil::before,.sigil::after{
+      content:""; position:absolute; inset:0; border:1px solid rgba(255,142,192,.65); transform:rotate(45deg);
+    }
+    .sigil::after{inset:10px; border-color:rgba(216,176,106,.55); transform:rotate(45deg)}
+    .sigil i{position:absolute; inset:0; display:grid; place-items:center; color:var(--pink2); font-style:normal; font-size:18px}
+    h1{
+      margin:0; color:#f7eef1;
+      font-family:"Cinzel",Georgia,"Times New Roman",serif;
+      font-size:clamp(54px,9.8vw,124px); line-height:.88; font-weight:600;
+      letter-spacing:.06em; text-transform:uppercase;
+      text-shadow:0 1px 0 rgba(255,142,192,.25), 0 10px 36px rgba(0,0,0,.72), 0 0 90px rgba(255,79,154,.16);
+    }
+    .title-rule{
+      width:min(560px,76vw); height:1px; margin:28px auto 20px; position:relative;
+      background:linear-gradient(90deg,transparent,rgba(255,142,192,.85),rgba(216,176,106,.65),transparent);
+      box-shadow:0 0 22px rgba(255,79,154,.28);
+    }
+    .title-rule::before{
+      content:""; position:absolute; left:50%; top:50%; width:7px; height:7px;
+      background:var(--pink2); transform:translate(-50%,-50%) rotate(45deg);
+      box-shadow:0 0 0 4px rgba(10,6,8,.85), 0 0 18px rgba(255,79,154,.55);
+    }
+    .subtitle{
+      margin:0; color:#f1dde5;
+      font:300 clamp(14px,1.8vw,22px)/1.4 "Inter",system-ui,sans-serif;
+      letter-spacing:.34em; text-transform:uppercase;
+      text-shadow:0 4px 22px rgba(0,0,0,.82);
+    }
+    .version{
+      display:inline-block; margin:22px auto 0; padding:9px 18px;
+      color:var(--gold2); border:1px solid rgba(216,176,106,.35);
+      background:rgba(20,12,16,.38); border-radius:999px;
+      font:600 11px/1 "Inter",system-ui,sans-serif; letter-spacing:.24em; text-transform:uppercase;
+      backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    }
+    .lead{
+      max-width:820px; margin:30px auto 0; color:#eadde2;
+      font-size:clamp(17px,1.9vw,20px); line-height:1.85;
+      text-shadow:0 2px 18px rgba(0,0,0,.75);
+    }
+    .hero-scroll{
+      margin-top:38px; color:#d8c2ca; font:11px/1.4 "Inter",system-ui,sans-serif;
+      letter-spacing:.28em; text-transform:uppercase;
+    }
+    .hero-scroll span{display:block; margin-top:10px; font-size:18px; color:var(--pink2); animation:bob 1.8s ease-in-out infinite}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+    /* INTRO */
+    .intro{padding:38px 0 0}
+    .meta{
+      display:flex; flex-wrap:wrap; gap:10px 14px; margin:0 0 28px;
+      color:var(--muted); font:12px/1.5 "Inter",system-ui,sans-serif; letter-spacing:.04em;
+    }
+    .meta span{
+      padding:8px 14px; border:1px solid var(--line); border-radius:999px;
+      background:rgba(23,16,21,.62);
+    }
+    nav.toc{
+      padding:26px 28px; background:linear-gradient(180deg,rgba(29,19,26,.82),rgba(20,13,18,.72));
+      border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+    }
+    .toc-head{display:flex; align-items:center; gap:16px; margin-bottom:14px}
+    .toc-head b{
+      color:var(--pink2); font:600 12px/1 "Inter",system-ui,sans-serif;
+      letter-spacing:.26em; text-transform:uppercase;
+    }
+    .toc-head::after{content:""; height:1px; flex:1; background:linear-gradient(90deg,rgba(255,79,154,.4),transparent)}
+    nav.toc ul{margin:0; padding-left:20px; columns:2; column-gap:34px}
+    nav.toc li{margin:7px 0; break-inside:avoid}
+    nav.toc a{text-decoration:none; color:#eadde2}
+    nav.toc a:hover{color:var(--pink2)}
+    @media (max-width:820px){nav.toc ul{columns:1} .hero{min-height:76vh} .hero-inner{padding:100px 20px 56px} .hero-frame{inset:14px}}
+    /* SECTIONS */
+    main{padding:10px 0 72px}
+    section{padding:46px 0; border-bottom:1px solid rgba(255,79,154,.10)}
+    section:last-child{border-bottom:0}
+    .kicker{
+      display:inline-flex; align-items:center; gap:14px; margin-bottom:16px;
+      color:var(--rose); font:600 11px/1 "Inter",system-ui,sans-serif; letter-spacing:.28em; text-transform:uppercase;
+    }
+    .kicker::before{content:""; width:34px; height:1px; background:var(--pink)}
+    h2{
+      margin:0 0 16px; color:#f7eff1;
+      font:600 clamp(30px,4.4vw,48px)/1.08 "Cinzel",Georgia,serif; letter-spacing:.02em;
+    }
+    h3{
+      margin:30px 0 12px; color:var(--gold2);
+      font:600 13px/1.4 "Inter",system-ui,sans-serif; letter-spacing:.16em; text-transform:uppercase;
+    }
+    p{margin:0 0 16px; color:#e8dcdf}
+    ul,ol{margin:0 0 16px; padding-left:22px; color:#e8dcdf}
+    li{margin:8px 0}
+    .lead-p{font-size:18px; color:#f0e6e8; max-width:920px}
+    .note{
+      margin:22px 0; padding:20px 22px; border-radius:12px;
+      background:linear-gradient(180deg,rgba(255,79,154,.08),rgba(216,176,106,.04));
+      border:1px solid rgba(255,79,154,.20); border-left:3px solid var(--pink);
+      color:#f0e6e8;
+    }
+    .note strong{color:#ffd3e6}
+    .grid-2{display:grid; grid-template-columns:1.1fr .9fr; gap:28px; align-items:start}
+    .grid-2.even{grid-template-columns:1fr 1fr}
+    @media (max-width:960px){.grid-2,.grid-2.even{grid-template-columns:1fr; gap:18px}}
+
+    /* CARDS / TABLE */
+    .card{
+      background:linear-gradient(180deg,rgba(30,20,27,.84),rgba(18,12,16,.88));
+      border:1px solid var(--line); border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:24px 24px;
+    }
+    .card p:last-child,.card ul:last-child{margin-bottom:0}
+    .specs{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:26px}
+    .spec{
+      padding:22px 18px; border:1px solid rgba(216,176,106,.18); border-radius:14px;
+      background:rgba(20,13,18,.55); min-height:132px;
+    }
+    .spec .k{display:block; margin-bottom:10px; color:var(--pink2); font:600 10px/1.4 "Inter",system-ui,sans-serif; letter-spacing:.22em; text-transform:uppercase}
+    .spec .v{display:block; color:#f5ecee; font:500 18px/1.45 "Inter",system-ui,sans-serif}
+    .spec .s{display:block; margin-top:8px; color:var(--muted); font-size:13px; line-height:1.65}
+    @media (max-width:980px){.specs{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:560px){.specs{grid-template-columns:1fr}}
+
+    .table-wrap{overflow-x:auto; margin:18px 0; border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow)}
+    table{width:100%; border-collapse:collapse; min-width:620px; background:rgba(19,13,17,.88)}
+    th,td{padding:14px 16px; text-align:left; vertical-align:top; border-bottom:1px solid rgba(255,79,154,.10)}
+    th{
+      color:#f1dbe4; font:600 11px/1.3 "Inter",system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase;
+      background:rgba(255,79,154,.08);
+    }
+    tr:last-child td{border-bottom:0}
+    td{color:#e7dbde; font-size:15px}
+
+    /* FIGURES */
+    figure{margin:0}
+    .shot{
+      margin:0; border-radius:14px; overflow:hidden;
+      background:#0e090c; border:1px solid rgba(255,79,154,.18); box-shadow:var(--shadow);
+    }
+    .shot img{display:block; width:100%; height:auto}
+    figcaption{
+      padding:13px 16px; color:#d6c6cb; font-size:13px; line-height:1.7;
+      border-top:1px solid rgba(255,79,154,.12); background:rgba(17,11,15,.92);
+    }
+    figcaption strong{color:#f0d7a0; font-weight:600}
+    .shot-grid{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:22px}
+    @media (max-width:900px){.shot-grid{grid-template-columns:1fr}}
+
+    /* PILLS / STEPS */
+    .steps{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin:24px 0}
+    .step{
+      padding:20px 16px; border:1px solid rgba(255,79,154,.16); border-radius:14px; background:rgba(24,16,22,.55);
+    }
+    .step .n{
+      display:inline-grid; place-items:center; width:30px; height:30px; margin-bottom:12px;
+      border-radius:999px; border:1px solid rgba(255,142,192,.45); color:var(--pink2);
+      font:600 12px/1 "Inter",system-ui,sans-serif;
+    }
+    .step p{margin:0; font-size:14px; line-height:1.7; color:#e7dbde}
+    @media (max-width:1000px){.steps{grid-template-columns:1fr 1fr}}
+    @media (max-width:560px){.steps{grid-template-columns:1fr}}
+
+    .callouts{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:22px}
+    .callout{
+      padding:22px 20px; border-radius:14px; background:rgba(24,16,22,.52); border:1px solid rgba(216,176,106,.16);
+    }
+    .callout h4{margin:0 0 8px; color:var(--gold2); font:600 12px/1.4 "Inter",system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase}
+    .callout p{margin:0; font-size:14px; color:#ddd0d4}
+    @media (max-width:900px){.callouts{grid-template-columns:1fr}}
+
+    .footer{
+      padding:42px 0 56px; color:#bba8ae; font-size:13px;
+    }
+    .footer .rule{
+      height:1px; margin-bottom:22px;
+      background:linear-gradient(90deg,rgba(255,79,154,.45),rgba(216,176,106,.25),transparent);
+    }
+    .footer strong{color:#ead7c0; font-weight:600}
+    .small{font-size:13px; color:#ccbfc3}
+  </style>
+</head>
+<body>
+  <header class="hero" id="top">
+    <img class="hero-bg" src="images/hero.jpg" alt="" aria-hidden="true">
+    <div class="hero-overlay" aria-hidden="true"></div>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="hero-grain" aria-hidden="true"></div>
+    <div class="hero-frame" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <h1>The<br>Valkyrie</h1>
+      <div class="title-rule" aria-hidden="true"></div>
+      <p class="subtitle">Time Stretching &nbsp;·&nbsp; Pitch Shifting</p>
+      <p class="version">Guide &nbsp;·&nbsp; US English</p>
+      <p class="lead">
+        A tool for adjusting the duration and pitch of a sound with precision,
+        handling several files at once, and exporting clean results ready to use.
+      </p>
+      <div class="hero-scroll">Explore<span aria-hidden="true">⌄</span></div>
+    </div>
+  </header>
+
+  <div class="wrap intro">
+    <div class="meta">
+      <span>Native macOS app / Apple Silicon</span>
+      <span>24-bit / 48 kHz export by default</span>
+      <span>Local, offline processing</span>
+      <span>Guide version: 1.0</span>
+    </div>
+
+    <nav class="toc" aria-label="Table of contents">
+      <div class="toc-head"><b>Contents</b></div>
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#at-a-glance">At a glance</a></li>
+        <li><a href="#quick-start">Quick start</a></li>
+        <li><a href="#window-tour">Window tour</a></li>
+        <li><a href="#importing">Importing files</a></li>
+        <li><a href="#discrete">Discrete stems</a></li>
+        <li><a href="#controls">Time and pitch</a></li>
+        <li><a href="#rates">Frame rates &amp; series</a></li>
+        <li><a href="#delivery">Delivery level</a></li>
+        <li><a href="#export">Export</a></li>
+        <li><a href="#reliability">Reliability</a></li>
+        <li><a href="#practices">Good practices</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <main class="wrap">
+
+    <section id="overview">
+      <div class="kicker">01 — Overview</div>
+      <h2>Keep the sound right,<br>at the right timing.</h2>
+      <p class="lead-p">
+        The Valkyrie is a batch audio tool. It can change the duration of a file, adjust its pitch,
+        apply frame-rate conversions, and export a clean, usable result.
+      </p>
+      <div class="grid-2">
+        <div>
+          <p>
+            It is built for everyday tasks: adapting a duration to a new frame rate, delivering a
+            version in a different time format, producing several variations quickly, or handling
+            a set of stems while keeping the channels together.
+          </p>
+          <p>
+            The interface stays focused: one settings area, a list of source files, a list of
+            results, and a clear way to start processing. Important choices remain explicit, and
+            every output is a new file, separate from the source.
+          </p>
+          <div class="note">
+            <strong>Simple by design.</strong> This guide explains what the application does and how
+            to use it. It intentionally stays vague about the methods used inside the application.
+          </div>
+        </div>
+        <figure class="shot">
+          <img src="images/shot_main.jpg" alt="Main window of The Valkyrie" loading="eager">
+          <figcaption><strong>Main view.</strong> Settings, presets, file lists, and the processing button are grouped in a single window.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="at-a-glance">
+      <div class="kicker">02 — At a glance</div>
+      <h2>The essentials, briefly</h2>
+      <div class="specs">
+        <div class="spec">
+          <span class="k">Use</span>
+          <span class="v">Duration &amp; pitch</span>
+          <span class="s">Shorten, extend, or transpose a file while keeping the result easy to work with.</span>
+        </div>
+        <div class="spec">
+          <span class="k">Formats</span>
+          <span class="v">Mono, stereo, multichannel</span>
+          <span class="s">Work on single files or on manually assigned sets of separate stems.</span>
+        </div>
+        <div class="spec">
+          <span class="k">Delivery</span>
+          <span class="v">24-bit / 48 kHz</span>
+          <span class="s">High-quality export by default, with a choice of output format.</span>
+        </div>
+        <div class="spec">
+          <span class="k">Operation</span>
+          <span class="v">Local and standalone</span>
+          <span class="s">Files are processed on the machine. No connection or account is required.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="quick-start">
+      <div class="kicker">03 — Quick start</div>
+      <h2>A quick first session</h2>
+      <p>A typical session takes only a few steps.</p>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><p>Choose the output folder where processed files will be written.</p></div>
+        <div class="step"><div class="n">2</div><p>Add audio files, or prepare a set of separate stems.</p></div>
+        <div class="step"><div class="n">3</div><p>Set duration and pitch, or pick a frame-rate conversion.</p></div>
+        <div class="step"><div class="n">4</div><p>Check the rendering and delivery options you need.</p></div>
+        <div class="step"><div class="n">5</div><p>Start processing. New files appear in the results list.</p></div>
+      </div>
+      <div class="callouts">
+        <div class="callout">
+          <h4>Batch processing</h4>
+          <p>Several files can be prepared and processed in one session, with shared settings or settings specific to each file.</p>
+        </div>
+        <div class="callout">
+          <h4>Sources preserved</h4>
+          <p>Outputs are written as new files. Sources stay in place unless you explicitly ask to delete them.</p>
+        </div>
+        <div class="callout">
+          <h4>Clear markers</h4>
+          <p>The window shows engine status, progress, and the result of the processing so the session stays readable.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="window-tour">
+      <div class="kicker">04 — Window tour</div>
+      <h2>Reading the main window</h2>
+      <p>The window is organized into stable areas, from top to bottom.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td>Header / status card</td><td>Shows the application name, subtitle, engine readiness, and current progress.</td></tr>
+            <tr><td>Settings panel</td><td>Groups duration and pitch controls, render choice, frame-rate options, and delivery settings.</td></tr>
+            <tr><td>File lists</td><td><strong>INPUT FILES</strong> holds the sources to process. <strong>RESULT FILES</strong> lists completed outputs. Each list is managed separately.</td></tr>
+            <tr><td>Output area</td><td>Choose the destination folder, output format, then start processing with <strong>PROCESS</strong>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">The main button shows the current state. Processing can be stopped cleanly; files already finished remain available.</p>
+    </section>
+
+    <section id="importing">
+      <div class="kicker">05 — Importing</div>
+      <h2>Importing files</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Automatic add</h3>
+          <p>
+            <strong>+ FILES (AUTO)</strong> opens the standard file chooser. Common audio formats,
+            and media files containing audio, can be added. Each file is read on import to collect
+            useful information such as channels, duration, and sample rate.
+          </p>
+          <p>
+            Files can also be dropped directly into the input list. A recognized multichannel file
+            is handled as one coherent set, with the options suited to that type of content.
+          </p>
+
+          <h3>Context menu</h3>
+          <ul>
+            <li><strong>SET ROLE</strong> (mono files only): correct a stem role after import.</li>
+            <li><strong>REMOVE FROM LIST</strong>: clear the entry without touching the file on disk.</li>
+            <li><strong>DELETE FILES FROM DISK</strong>: remove the source file itself (destructive).</li>
+            <li><strong>DECODE THIS FILE</strong>: convert only the selected row to a standard working format.</li>
+          </ul>
+          <p class="small"><strong>PURGE</strong> only clears a list on screen. It does not delete files from disk.</p>
+        </div>
+        <figure class="shot">
+          <img src="images/shot_results.jpg" alt="Input and result file lists" loading="lazy">
+          <figcaption><strong>Sources and results.</strong> Imported files stay on the left; completed outputs collect on the right with their characteristics.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="discrete">
+      <div class="kicker">06 — Discrete stems</div>
+      <h2>Setting up a discrete set</h2>
+      <div class="grid-2">
+        <figure class="shot">
+          <img src="images/shot_discrete.jpg" alt="Discrete stem setup window" loading="lazy">
+          <figcaption><strong>Manual assignment.</strong> Each role is explicitly assigned to a mono file. The counter shows how complete the set is.</figcaption>
+        </figure>
+        <div>
+          <p>
+            For separate mono stems (left, right, center, LFE, surrounds), The Valkyrie uses manual
+            assignment. You choose the layout (2.0 or 5.1), then assign the matching file to each role.
+          </p>
+          <p>
+            This avoids naming ambiguities. The application never guesses a channel from a file name:
+            the assignment you choose in the window is the one that counts. Only mono files can be assigned.
+          </p>
+          <ul>
+            <li><strong>CHOOSE…</strong> selects a file for a given role.</li>
+            <li>A file can also be dropped onto the target row.</li>
+            <li><strong>ADD TO INPUT LIST</strong> adds the prepared set to the input list.</li>
+            <li><strong>CLEAR</strong> resets the current setup.</li>
+          </ul>
+          <div class="note">
+            <strong>One set, one process.</strong> When a complete discrete set is processed, the channels
+            are kept in their mutual relationship to preserve the spatial balance of the result.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="controls">
+      <div class="kicker">07 — Controls</div>
+      <h2>Duration, pitch, and render</h2>
+      <div class="grid-2">
+        <div>
+          <p>The main controls act on two dimensions: time and pitch. They can be used separately or combined.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Setting</th><th>Effect</th></tr></thead>
+              <tbody>
+                <tr><td>LENGTH (PERCENT)</td><td>Final duration as a percentage of the source. 100% = unchanged, 96% = shorter, 120% = longer.</td></tr>
+                <tr><td>PITCH (SEMITONES)</td><td>Transposes pitch in semitones. +12 is one octave up.</td></tr>
+                <tr><td>PITCH (CENT)</td><td>Fine tuning in cents (1/100 of a semitone), added to the semitone value.</td></tr>
+                <tr><td>FORMANT (CENT)</td><td>Adjusts formants to refine timbre during transposition. The natural mode helps preserve the character of the source.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Per-file settings</h3>
+          <p>
+            Each input row keeps its own values. <strong>APPLY TO SELECTED</strong> pushes the current
+            settings into the selected rows, while <strong>AUTO-APPLY</strong> prepares different
+            values file by file. Processing always uses the values stored on the row.
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Render options</h3>
+          <p>
+            Several render modes are available, including an automatic mode that chooses the most
+            suitable strategy based on the file type and the operation requested. Quality levels
+            let you balance speed and precision.
+          </p>
+          <p>
+            For multichannel files without pitch shifting, The Valkyrie favors processing the
+            channels together. The goal is to keep a stable result and a clean relationship between
+            channels in the same set.
+          </p>
+          <p>
+            <strong>LFE BYPASS (5.1)</strong> preserves the low-frequency effects channel with a direct
+            time adaptation when a creative treatment would not be appropriate for that signal.
+          </p>
+          <p class="small">The options shown in the interface reflect what is actually applied to the processed file.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="rates">
+      <div class="kicker">08 — Frame rates &amp; series</div>
+      <h2>Frame rates, pulls, and series</h2>
+      <div class="grid-2 even">
+        <div>
+          <h3>Frame-rate conversion</h3>
+          <p>
+            The <strong>TEMPO / FRAME RATE</strong> section calculates a new duration from a tempo or
+            a frame rate. Pull presets cover common conversions between rates (24 / 23.976 / 25 /
+            29.97 / 30 fps, and others).
+          </p>
+          <p>
+            Clicking a preset updates the target duration. The display shows the resulting speed so
+            you can check the direction of the conversion before starting.
+          </p>
+
+          <h3>Series of versions</h3>
+          <p>
+            The series function generates several variations around a starting value. It is useful
+            for quickly comparing close tempo options, or preparing several deliverables from the
+            same source.
+          </p>
+          <p>
+            Generated files receive a clear name that includes the percentage or variation applied,
+            so they stay easy to identify in the output folder.
+          </p>
+        </div>
+        <figure class="shot">
+          <img src="images/shot_series.jpg" alt="Series creation window" loading="lazy">
+          <figcaption><strong>Creating a series.</strong> The tool can produce several versions of one file with a defined step and count.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="delivery">
+      <div class="kicker">09 — Delivery</div>
+      <h2>Delivery level</h2>
+      <div class="grid-2">
+        <div>
+          <p>
+            The Valkyrie can normalize audio level for delivery. You choose a standard, a target
+            loudness, a true-peak ceiling, and an output sample rate.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Option</th><th>Purpose</th></tr></thead>
+              <tbody>
+                <tr><td>Standard</td><td>Measurement framework, such as EBU R128 or ATSC A/85.</td></tr>
+                <tr><td>Target LUFS</td><td>Integrated level targeted for the final output.</td></tr>
+                <tr><td>True-peak ceiling</td><td>Limit that prevents overshoots in the exported file.</td></tr>
+                <tr><td>Output rate</td><td>Sample rate of the delivered file.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Level processing is applied as a delivery step. It can be combined with a duration
+            change; the final render then keeps the characteristics requested for delivery.
+          </p>
+        </div>
+        <figure class="shot">
+          <img src="images/shot_broadcast.jpg" alt="Loudness normalization settings" loading="lazy">
+          <figcaption><strong>Delivery panel.</strong> Normalization settings prepare an output that meets a chosen delivery target.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="export">
+      <div class="kicker">10 — Export</div>
+      <h2>Exports and result files</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0">Folder and format</h3>
+          <p>
+            The output folder is chosen explicitly. The default export is a 24-bit / 48 kHz WAV,
+            suited to high-quality audio work. Other formats can be selected when needed.
+          </p>
+          <p>
+            Output file names include a readable suffix describing the operation performed
+            (duration percentage, transposition, normalization, and so on), which makes versions
+            easy to sort and compare.
+          </p>
+
+          <h3>Results</h3>
+          <p>
+            The <strong>RESULT FILES</strong> list keeps track of renders completed in the session.
+            Opening a result takes you to the file in Finder. The list can be cleared visually
+            without deleting the exported files from disk.
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Processing behavior</h3>
+          <ul>
+            <li>Each source produces a new output file.</li>
+            <li>Settings are applied from the values stored on the row at processing time.</li>
+            <li>A complete discrete set is exported with its channels still separated.</li>
+            <li>Finished files remain usable even if a later batch is interrupted.</li>
+            <li>Any errors are recorded in the application's status log.</li>
+          </ul>
+          <p class="small">Processing is designed to stay predictable: same input, same settings, same expected result.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reliability">
+      <div class="kicker">11 — Reliability</div>
+      <h2>Reliability and control</h2>
+      <div class="callouts">
+        <div class="callout">
+          <h4>Multichannel coherence</h4>
+          <p>When a multichannel set is processed, channels are handled together to avoid internal offsets and keep the sound stable.</p>
+        </div>
+        <div class="callout">
+          <h4>Local processing</h4>
+          <p>The application works locally on the machine. Files are neither sent to a remote service nor dependent on a connection.</p>
+        </div>
+        <div class="callout">
+          <h4>User control</h4>
+          <p>Channel assignments, output folder, format, and start of processing remain explicit choices. Destructive actions are separate from visual cleanup.</p>
+        </div>
+      </div>
+      <div class="note" style="margin-top:24px">
+        <strong>Scope note.</strong> The Valkyrie is a tool for time conversion, pitch shifting, and delivery preparation.
+        It does not replace editorial work, mixing, or full audio restoration. Its role is to produce reliable,
+        clean renders ready to fit into an audio workflow.
+      </div>
+    </section>
+
+    <section id="practices">
+      <div class="kicker">12 — Good practices</div>
+      <h2>Good practices</h2>
+      <div class="grid-2 even">
+        <div class="card">
+          <h3 style="margin-top:0">Before you start</h3>
+          <ul>
+            <li>Check the output folder and export format.</li>
+            <li>Verify stem assignments during a discrete import.</li>
+            <li>Confirm the target duration after applying a pull or frame-rate conversion.</li>
+            <li>Use a series when comparing several tempo options.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">For a smooth delivery</h3>
+          <ul>
+            <li>Keep sources intact and work from the rendered outputs.</li>
+            <li>Name sessions and output folders clearly.</li>
+            <li>Listen to key points (transitions, voice, effects, sync) after export.</li>
+            <li>If in doubt, render again with different settings instead of overwriting a reference version.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="wrap footer">
+    <div class="rule"></div>
+    <p><strong>THE VALKYRIE</strong> — User guide in US English. Static online guide, independent of any local machine.</p>
+    <p class="small">Property of Alexandre Ronald Bideaud. The images shown illustrate the application interface.</p>
+  </footer>
+</body>
+</html>
